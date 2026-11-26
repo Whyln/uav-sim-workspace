@@ -1,0 +1,707 @@
+JCST Papers
+Only for Academic and Non-Commercial Use
+Thanks for Reading!
+
+
+
+Survey
+
+Computer Architecture and Systems
+
+Artificial Intelligence and Pattern Recognition
+
+Computer Graphics and Multimedia
+
+Data Management and Data Mining
+
+Software Systems
+
+Computer Networks and Distributed Computing
+
+Theory and Algorithms
+
+Emerging Areas
+
+
+
+                        JCST URL: https://jcst.ict.ac.cn
+                        SPRINGER URL: https://www.springer.com/journal/11390
+                        E-mail: jcst@ict.ac.cn
+                        Online Submission: https://mc03.manuscriptcentral.com/jcst
+    JCST WeChat         Twitter: JCST_Journal
+ Subscription Account   LinkedIn: Journal of Computer Science and Technology
+Zhang SH, Yang R, Zhang LY et al. SEPAL: A consistency-driven programming framework and runtime support for hu-
+man-cyber-physical systems with reliable sensing and dynamic adaptation. JOURNAL OF COMPUTER SCIENCE AND
+TECHNOLOGY, 40(4): 958−968, July 2025. DOI: 10.1007/s11390-025-5132-6, CSTR: 32374.14.s11390-025-5132-6
+
+
+
+SEPAL: A Consistency-Driven Programming Framework and
+Runtime Support for Human-Cyber-Physical Systems with
+Reliable Sensing and Dynamic Adaptation
+
+Shu-Hui Zhang1, 2 (张舒慧), Rong Yang1, 2 (杨 嵘), Ling-Yu Zhang1, 2 (张灵毓), Han Li1, 2 (李                       晗)
+Ming-Xiao Wang1, 2 (王明骁), Ming-Chen Gao1, 2 (高明晨), Hao-Ming Hu1, 2 (胡皓明)
+Hui-Yan Wang1, 3, * (王慧妍), Member, CCF, IEEE, Yi Qin1, 2 (秦 逸), Member, CCF, ACM
+and Chang Xu1, 2 (许 畅), Distinguished Member, ACM, Senior Member, CCF, IEEE
+
+1 State Key Laboratory for Novel Software Technology, Nanjing University, Nanjing 210023, China
+
+2 School of Computer Science, Nanjing University, Nanjing 210023, China
+
+3
+    Software Institute, Nanjing University, Nanjing 210093, China
+
+E-mail: shay@smail.nju.edu.cn; MF21330105@smail.nju.edu.cn; zly@smail.nju.edu.cn; hanli@smail.nju.edu.cn
+        502022330048@smail.nju.edu.cn; gmc@smail.nju.edu.cn; 211250182@smail.nju.edu.cn; why@nju.edu.cn
+        yiqincs@nju.edu.cn; changxu@nju.edu.cn
+
+Received December 29, 2024; accepted March 27, 2025.
+
+Abstract      In recent years, human-cyber-physical systems (HCPSs) have become increasingly complex due to the
+widespread adoption of environmental sensing and behavioral adaption. Apart from the tight coupling between applica-
+tion logic and sensing-adaptation modules, such applications are mainly constrained by erroneous sensing and abnormal
+adaptation issues, often resulting in misjudgment of scenarios or adaptation behaviors that deviate from intended goals.
+Reliability in constructing and maintaining such application systems faces significant challenges, especially as human-cy-
+ber-physical scenarios exhibit dynamic uncertainties and evolving requirements, further exacerbating the development dif-
+ficulty. To address these challenges, we design and implement SEPAL, a consistency-driven programming framework and
+runtime support for HCPSs with reliable environmental sensing and dynamic adaptation. SEPAL simplifies the design of
+environmental sensing and behavioral adaption in HCPSs through a unified programming framework, and transparently
+manages the reliability of sensing and the unbiasedness of adaptation through its two built-in consistency-based services.
+SEPAL also provides a flexible browser-based management interface and a customizable interface design language for ease
+of usage. Case studies and evaluations demonstrate SEPAL’s facilitation of reliable support for various HCPSs, as well as
+the effectiveness and efficiency of environmental sensing and behavioral adaption capabilities.
+Keywords     human-cyber-physical system (HCPS), sensing and adaptation assurance, programming framework, run-
+time support
+
+
+
+1      Introduction                                                 nitive boundaries. Against this backdrop of a new era,
+                                                                    the organic integration of physical, informational, and
+    The rapid development of emerging technologies                  social spaces has propelled the software industry into
+in modern society, represented by information tech-                 a new development phase[1, 2]. The industry has wit-
+nology, wireless sensing, and artificial intelligence, has          nessed the emergence of a series of human-cyber-phys-
+significantly expanded the temporal, spatial, and cog-              ical systems (HCPSs) that closely interact with open
+
+    Regular Paper
+    Special Section of ChinaSoft 2024–Prototype System Competition
+    This work was supported by the National Key Research and Development Program of China under Grant No. 2022YFB450-
+1801, the National Natural Science Foundation of China under Grant Nos. 62302209 and 62472210, and the Leading-Edge Technolo-
+gy Program of Jiangsu Natural Science Foundation under Grant No. BK20202001. The authors would also like to thank the support
+from the Collaborative Innovation Center of Novel Software Technology and Industrialization, Jiangsu, China.
+    *
+      Corresponding Author
+    ©Institute of Computing Technology, Chinese Academy of Sciences 2025
+Shu-Hui Zhang et al.: Programming Framework and Runtime Support for Human-Cyber-Physical Systems              959
+
+
+environments and serve societal needs, such as intelli-    novel services.
+gent transportation systems and hydrological sensing            1) Sensing-Consistency Service (S-Service). Upon
+and control systems[3, 4]. These applications are char-    reading data from heterogeneous devices, S-Service
+acterized by two core features: environmental sensing      provides temporal and spatial consistency checks and
+and behavioral adaptation[5]. Environmental sensing        supports the customization of consistency constraints
+enables the acquisition and understanding of environ-      (illustrated in Subsection 2.3.1). It enables transpar-
+mental states through data collected from various          ent detection and correction of abnormal data. By re-
+heterogeneous devices, while behavioral adaptation al-     solving occasional noise, data loss, and conflicts, it
+lows applications to execute adaptive behaviors based      supplies high-quality and low-latency sensing data to
+on varying external environmental states. However,         applications, ensuring reliable environmental under-
+these features pose significant challenges for applica-    standing.
+tion development[6, 7]. Developers are required not on-         2) Adaptation-Consistency Service (A-Service).
+ly to establish interactions between applications and      By labeling and monitoring critical variables of
+heterogeneous devices while implementing core func-        HCPSs, A-Service can derive invariants (illustrated in
+tionalities, but also to achieve fault tolerance and en-   Subsection 2.3.2) for these variables that comply with
+sure stable services in complex environmental interac-     runtime environmental constraints. Therefore, it
+tions[8, 9]. For instance, environmental sensing must      achieves real-time detection of application behavioral
+deal with noise, data loss, and conflicts that may en-
+                                                           anomalies, providing a reliable basis for behavioral
+counter[10], while behavioral adaptation must handle
+                                                           adaptation and calibration.
+unexpected anomalies or unstable runtime conditions.
+                                                                Through multiple typical HCPS cases, including a
+These challenges increase the development complexi-
+                                                           smart city simulation facility testbed, an autonomous
+ty and pose threats to the stable execution of applica-
+                                                           environmental exploration vehicle, and a live soccer
+tions in complex environments.
+                                                           simulation platform, we demonstrate the effective-
+    To address these challenges, we propose SEPAL, a
+                                                           ness of SEPAL in facilitating convenient develop-
+consistency-driven programming framework and run-
+                                                           ment and reliable execution during both the develop-
+time support for HCPSs with reliable environmental
+                                                           ment and the runtime phases. We also release
+sensing and dynamic adaptation. SEPAL mainly in-
+                                                           SEPAL’s resources①② and a corresponding demon-
+cludes two components: 1) SEPALLIB , a program-            stration video③.
+ming framework enabling unified development of
+HCPSs, and 2) SEPALPF , a platform supporting the
+                                                           2     SEPAL Design and Implementation
+reliable execution of HCPSs. By adopting the consis-
+tency-driven approach, SEPAL facilitates both conve-       2.1    Overview of SEPAL
+nient development and reliable execution. This paper
+introduces the overall design of SEPAL.                         Fig.1 illustrates the overall architecture of
+     SEPALLIB provides developer-friendly APIs in          SEPAL, which comprises the two main components,
+both application-side and device-side programming          SEPALPF and SEPALLIB .
+frameworks to facilitate the convenient development             HCPSs can be easily developed based on
+of HCPSs. With further formalized coding guidelines        SEPALLIB , which provides API-encapsulated function-
+of internal specifications and programming paradigms,      alities for connecting to SEPALPF . Through this con-
+SEPALLIB also supports efficient detection and correc-     nection, registered heterogeneous devices can be ac-
+tion of API misuse. Paired with code specification         cessed, and data sensing can be initiated. Additional-
+tools, SEPALLIB can provide alerts efficiently for im-     ly, the sensing-consistency service can be activated to
+proper use of the programming framework, thus help         ensure the reliability of environmental data (as shown
+developers avoid making common mistakes.                   by the blue dashed arrow). Critical variables for each
+     SEPALPF offers a user interface (UI) that demon-      application can be specified through SEPALLIB . The
+strates real-time platform status and supports cus-        adaptation-consistency service can be optionally en-
+tomization for displaying application data[11]. Specifi-   abled to monitor the normal states of these variables,
+cally, SEPALPF is equipped with the following two          perform data range and distribution calculations, and
+
+   ①https://jcst.ict.ac.cn/news/358, Feb. 2025.
+   ②https://gitee.com/GG-zsh/sepal, Feb. 2025.
+   ③https://jcst.ict.ac.cn/news/357, Feb. 2025.
+960                                                                  J. Comput. Sci. & Technol., July 2025, Vol.40, No.4
+
+
+                                           App             App              App
+
+                                                   SEPALLIB (App Side)
+                         SEPAL
+                                                     Sensing Logic
+
+                          SEPALPF
+
+                            Sensing-Consistency      Adaptation-Consistency
+                                  Service                   Service                 Monitoring
+                                                                                      Panel
+
+                                  Communication with Devices
+
+
+                                                                               Adaptation Logic
+
+                                                   SEPALLIB (Device Side)
+
+                                          Device           Device          Device
+
+                                              Fig.1. SEPAL architecture.
+
+oversee their states during runtime. Any anomalies            be registered using the registerSensor or
+detected will trigger alerts and adjustments to the           registerActor APIs (provided that the devices have
+adaptation logic (as shown by the orange dashed ar-           been successfully registered on SEPALPF via the de-
+row). SEPALPF also includes a communication layer,            vice-side framework). Data or command interactions
+which standardizes device registration, asynchronous          with devices can be achieved using the getSensorData
+data transmission, and real-time state monitoring.            and setActorCmd APIs. Developers can optionally en-
+Furthermore, it supports customizable management              able the service (S-Service or A-Service) using the
+interfaces, enabling real-time visualization of internal      serviceStart API, with relevant configurations com-
+data from both the platform and applications.                 pleted beforehand (e.g., S-Service requires setting con-
+                                                              textual resources via the setCtxResources API).
+2.2    SEPALLIB–Programming Framework                         Once services are activated, the application can trans-
+                                                              parently perform reliable sensing and dynamic adap-
+    SEPALLIB serves as a unified programming frame-           tation. Meanwhile, to prevent misuse of the program-
+work, supporting the development of HCPSs. By sim-            ming framework, SEPAL incorporates dozens of for-
+plifying the design of environmental sensing and be-          malized coding guidelines that specify API usage re-
+havioral adaption, SEPALLIB allows developers to              quirements. Therefore, alerts for API misuse within
+build applications efficiently, connect to SEPALPF ,          milliseconds during programming can be supported,
+and utilize the S-Service and A-Service through the           thus ensuring robust self-validation capabilities.
+built-in APIs conveniently. The SEPALLIB frame-                   To further support the development of HCPSs in
+work mainly consists of two parts: the application            different languages, SEPALLIB offers implementation
+side and the device side. The application side pro-           in both Java and Cangjie languages, supporting uni-
+vides a total of 37 APIs, primarily used for tasks such       fied access through the framework to SEPALPF for re-
+as application registration, service configuration, and       liable sensing and adaptation.
+data transmission. The device side offers four APIs
+for registering heterogeneous devices, as well as for         2.3      SEPALPF–Runtime Support
+sensing and control command interactions.
+    Fig.2 gives an overview of part APIs with associ-             SEPALPF supports the simultaneous connection
+ated dependencies involved in the application side of         and registration of multiple devices and applications.
+SEPALLIB (with arrows describing the dependency re-           It modularizes all heterogeneous device resources and
+lationships). To develop an HCPS based on                     employs a publish/subscribe model with grouping and
+SEPALLIB , developers should first use the                    priority control[12]. This approach ensures the isola-
+connectPlatform API to establish a connection with            tion and non-interference of data transmission be-
+SEPALPF , and then use the registerApp API to reg-            tween applications and their registered devices.
+ister the application and obtain its unique identity.             Moreover, SEPALPF includes a management mod-
+Subsequently, devices such as sensors and actors can          ule that provides auxiliary functionalities such as log-
+Shu-Hui Zhang et al.: Programming Framework and Runtime Support for Human-Cyber-Physical Systems                               961
+
+
+                                              AppRemoteConnector.getInstance()
+
+                                                        connectPlatform
+
+                                                             registerApp
+        setInv-       setChk-         setCtx-
+        GenThro        Files         Resources                             registerSensor                    registerActor
+
+
+                            serviceStart                         PASSIVE Mode           ACTIVE Mode
+
+
+            A-Service Start                S-Service Start       getMsgThread
+                                                                (CmdType.START)         getSensorData              sendActorCmd
+                   loadFrom
+
+                                                                  getMsgThread
+                  monitor
+                                                                 (CmdType.STOP)
+                                                                                                               cancelActor
+                  check                                                             cancelSensor
+                                                                                                             cancelAllActors
+                            serviceStop                                           cancelAllSensors
+
+                                                             unregisterApp
+
+                                                       disconnectPlatform
+
+                                          Fig.2. Part of SEPALLIB ’s API (App side as example).
+
+ging systems, databases, and UI tools. This module                      tencies. As illustrated in Fig.3, spatial semantic rela-
+facilitates application development, debugging, and                     tionships between multiple sensing sources can be
+maintenance, enabling users to monitor the status of                    modeled as consistency constraints. By leveraging the
+applications or resources and customize logging details.                built-in constraint checking techniques of SEPAL, re-
+    To ensure reliable sensing and dynamic adapta-                      al-time detection and correction of anomalies can be
+tion of applications in a transparent manner,                           achieved, supporting reliable sensing for HCPSs while
+SEPALPF supports two novel services: the sensing-                       the sensory data would be regarded as contexts com-
+consistency service (S-Service) and the adaptation-                     monly.
+consistency service.                                                        We here give a brief introduction to SEPAL’s in-
+                                                                        tegrated constraint checking techniques. SEPAL sup-
+2.3.1     Sensing-Consistency Service                                   ports three configurable context-consistency detec-
+                                                                        tion techniques, i.e., partial constraint checking
+    The sensing-consistency service (S-Service) aims                    (PCC)[13], adaptive scheduling GEnetic Adaptive
+to effectively identify anomalies in heterogeneous                      Scheduling (GEAS)[14], and incremental-concurrent fu-
+sensing data, such as noise, data loss, or conflicts                    sion checking INFuse [15]. To conduct constraint check-
+through constraints like temporal and spatial consis-                   ing, context representing information about an appli-
+
+                                   0.5 m      2.0 m             Sensing Errors Mislead the
+              2.5 m                                          Understanding of the Environment
+                          2.5 m
+                                                       0.5 m                                      Reliable Sensing
+                                                                                                     Assurance
+                                           4.5 m
+                                  4.5 m                                           Model Consistency Constraints
+                       2.5 m                                                      Based on Spatial Relationships
+                                                                                  E.g., ∀v ∈ CAR，v.left+v.right=5
+
+
+            Fig.3. Diagram of consistency-driven sensing assurance. v represents the context variable for each sensor car.
+962                                                                    J. Comput. Sci. & Technol., July 2025, Vol.40, No.4
+
+
+cation’s environment (e.g., location, user, activity),             some specific checking timepoints. By digging into
+would be modeled as a set of relevant elements[16].                missed inconsistencies, GEAS observes that latent in-
+Then, any update to an existing context, including el-             terference among consecutive context changes can be
+ement addition or deletion, would trigger a corre-                 the root causes. Some context changes may cause new
+sponding context change. Based on these, any appli-                inconsistencies, while certain context changes will
+cation can support its context pool that encompasses               cause inconsistencies undetectable. If such grouping
+all relevant contexts. Then, constraint checking would             remains unchanged, missed inconsistencies may occur.
+formulate properties that should be held as consisten-             As such, GEAS chooses to automatically identify the
+cy constraints by first-order logic (FOL) and conduct              two impact types (inc + as causing new inconsisten-
+the checking calculation by constructing and expand-               cies, and inc − as causing inconsistencies unde-
+ing any constraint into a constraint computation tree              tectable) for collected context changes and isolates
+(CCT) based on the application’s context pool status               them by separate groups with adaptive sizes. By do-
+at runtime. Fig.4 illustrates an example of an FOL                 ing so, GEAS achieves both efficient and high-quality
+consistency constraint and its CCT for the checking.               constraint checking.
+Then problematic contexts can be identified by violat-                 Incremental-concurrent fusion checking INFuse [15]
+ing constraints and reported as the detected context               combines two lines of checking acceleration, i.e., mak-
+inconsistencies. This would further facilitate their iso-          ing the CCT calculate faster during a single check
+lation and, accordingly, their resolution from being               and automatically analyzing and deciding the bound-
+accessed by applications.                                          aries of collected context changes under checking. For
+                                                                   the former, it fuses incremental treatment behind
+                                                                   PCC[13] and concurrency arrangement behind Con-
+                            r1                  r2
+       r1, r2                                                      C[17] together, and adaptively switches different check-
+       e1, e2
+                    e1           e2        e1            e2        ing semantics for different parts of CCT calculation
+                                                                   during the checking. For the latter, it deploys the
+                                                                   adaptive grouping insight behind GEAS and refines
+Fig.4. Illustration of constraint checking. v represents for the
+context variable, P represents for each pattern for matching       GEAS grouping way further with runtime analyses.
+contexts, and bfunc represents for the predicates used in con-     Altogether, it resolves both what-to-check and how-
+straint evaluation.
+                                                                   to-check for constraint checking, achieving substan-
+     Basically, the checking process can be conducted              tial efficiency improvement and desirable checking
+from scratch bottom-up every time any context                      quality.
+change is collected, which is usually referred to as en-               The three constraint checking techniques have
+tire constraint checking (ECC). However, it can be in-             been implemented and can be easily configurated in
+efficient when contexts change frequently for HCPSs                SEPALPF by developers, regarding different time-re-
+in practice. The whole CCT illustrated in Fig.4 needs              quirements and resource-restrictions for HCPSs sup-
+to be reconstructed and recalculated. To make it high              ported in practice.
+efficient, multiple treatments are adopted in SEPAL,
+and the checking process can thus be accelerated al-               2.3.2   Adaptation-Consistency Service
+ternatively.
+     PCC[13] addresses the low efficiency by maintain-                 The adaptation-consistency service (A-Service) su-
+ing the checking history and checking incrementally                pervises the execution of an HCPS by monitoring the
+by reusing previous CCT results for more efficiency.               values of its critical variables. We use automatically
+For example, when adding a new element e3 into con-                derived invariants to specify the acceptable ranges of
+text P2 , only the new node and the affected existing              the target variables. If a monitored value is out of
+nodes (e.g., node 1, 2, and 3) would be calculated in              range, A-Service will report abnormal behavior and
+PCC.                                                               trigger remedy actions. As illustrated in Fig.5, the bi-
+     Adaptive scheduling GEAS[15] targets a different              ases of vehicle adaptation behavior can be quantified
+direction for efficiency acceleration. It chooses to               through variables such as steering angles or distance
+group multiple consecutive context changes, and                    from the wall.
+check them together. However, this can accidentally                    The major challenge in monitoring HCPSs is that
+cause missed context inconsistencies due to missing                the acceptable behavior of such software changes as
+Shu-Hui Zhang et al.: Programming Framework and Runtime Support for Human-Cyber-Physical Systems                       963
+
+
+                                                     Steer at a Large Angle When Close to Obstacle
+                               0.5 m
+                                                          Large Deviations in Adaptive Behavior
+
+
+
+                                                             Small Adaptation Bias
+                                                               Stable Behavior           Unbiased Adapting
+                                                                                             Assurance
+
+                            Build Consistency for
+                        Stable Adaptation Behavior
+                   Based on Angle or Distance from Walls
+                         E.g., ∀v ∈ CAR，v.left <-2
+                                  Fig.5. Diagram of consistency-driven adaption assurance.
+
+the surrounding environment changes. To address this            “derivation” mode in which it generates the invari-
+challenge, A-Service leverages the CoMID (Context-              ants from the executions of the target program. Be-
+Based Multinvariant Detection) approach[18], which              sides collecting traditional artifacts (e.g., arguments
+classifies invariants based on their contexts to achieve        and returned values for each executed method), Co-
+better performance. More specifically, we use both the          MID also analyzes the program and environmental
+environmental context (e.g., the involved sensor data)          contexts for each iteration. Regarding the program
+and the program context (e.g., the stack information)           context, CoMID records what statements are execut-
+to support the classification of the invariants.                ed in an iteration. Regarding the environmental con-
+    As shown in Fig.6, the CoMID approach works in              text, CoMID records attribute values associated with
+the following four steps.                                       environment E . CoMID recognizes P ’s system calls
+    Step 1: Trace Collection. It first executes pro-            related to environmental sensing, and uses these calls
+gram P in environment E to collect safe execution               to record attribute values at the beginning of each it-
+traces, i.e., traces where no failure condition triggered.      eration. CoMID uses the program context to distin-
+    Step 2: Iteration Grouping. It then groups itera-           guish an iteration’s specific strategy in handling exter-
+tions (i.e., a trace segment between two consecutive            nal situations, and uses the environmental context to
+interactions between HCPS and its running environ-              distinguish different situations P is facing in a specif-
+ment) from the collected execution traces into multi-           ic iteration. Finally, in the third step, based on the
+ple sets of context-sharing iterations, based on their          context-sharing iterations, CoMID leverages previous
+program and environmental contexts.                             work (e.g., Daikon[19]) for invariant derivation by
+    Step 3: Multi-Invariant Generation. After that, it          feeding different sets of sampled iterations.
+generates multiple invariants for each group.                       In the last step, CoMID works in its “verification”
+    Step 4: Abnormal-State Detection. Finally, it uses          mode, in which it uses the derived invariant to detect
+the generated invariants to detect abnormal states for          potential abnormal behavior in the program. It checks
+program P ’s future executions.                                 multi-invariants to address the impact of uncertainty
+    In the first three steps, CoMID works in its                on deciding whether a specific invariant violation is a
+
+                                        Step 1:                           Step 3:
+                                        Trace                            Invariant
+       Cyber-Physical                  Collection                        Generation                   Cyber-Physical
+        Applications                                      Context-                                     Applications
+                                                          Sharing
+                                           Execution     Iterations
+                                            Traces
+                                                                         Multi-                Online
+                                                                       Invariants            Verification
+
+          Running                                                                                        Running
+        Environment                     Step 2:                           Step 4:                      Environment
+                                       Iteration                         Abnormal
+                                       Grouping                          Detection
+
+                              Fig.6. Invariant generation and abnormal detection with CoMID.
+964                                                                       J. Comput. Sci. & Technol., July 2025, Vol.40, No.4
+
+
+convincing indication that the current execution is no            anomalies in sensor data can be detected and correct-
+longer safe. CoMID also uses an estimation function               ed effectively, achieving accurate understanding of ve-
+to ensemble the evaluation results of invariant check-            hicle positions and preventing collisions during run-
+ing across multiple iterations, in order to suppress the          time. With 32 infrared sensors and three controlled
+impact of uncertainty on the decision.                            vehicles running for 10 minutes, SEPAL successfully
+    When using A-Service, developers must first speci-            detected and corrected over 95 % of anomalous sens-
+fy the target variable to monitor and the monitoring              ing data, avoiding four to eight potential vehicle colli-
+location (i.e., the statement). Then, A-Service starts            sions.
+with a “derivation” mode in which it collects the val-
+ues of the variable at the location. Note that the ap-            3.2       Case 2: Autonomous Exploration Vehicle
+plication runs in an iterative manner, therefore we
+can continue to collect the values as the location is                 The autonomous environmental exploration vehi-
+visited iteratively. When the amount of collected val-            cle (Fig.8), based on the DJI Robomaster EP robot④,
+ues reaches a threshold, A-Service calls CoMID to de-             was developed using SEPALLIB to explore open envi-
+rive the invariant for the variable. From this point              ronments through its onboard sensors. Due to the dy-
+on, A-Service switches to a “verification” mode in                namic uncertainty introduced by the open environ-
+which the newly collected values are verified against             ment, the vehicle’s adaption behavior may be biased.
+the derived invariant to detect potential abnormal be-            With the support of SEPALPF , the vehicle can auto-
+havior.
+                                                                  matically avoid obstacles while executing exploration
+                                                                  tasks. With the adaptation-consistency service acti-
+3      Evaluation                                                 vated, stability can be ensured during runtime by
+                                                                  continuously monitoring the driving behavior and ad-
+    In this section, we evaluate SEPAL’s advantages
+                                                                  justing control commands through invariants. During
+in supporting three HCPSs for its kernel services.
+                                                                  a 10-minute free exploration, the number of collision
+                                                                  occurrences was reduced by 79.2 % , and instances of
+3.1      Case 1: Smart City Simulation Facility                   overspeeding were reduced by 93.7 % .
+         Testbed
+
+    The smart city simulation facility testbed (Fig.7)
+deploys various sensors on vehicles and roadways,
+with a central control program managing complex
+tasks such as navigation and scheduling, thereby sim-
+ulating real-world traffic conditions within the                     Fig.8. Multi-scenarios of autonomous exploration vehicle.
+testbed. Employing SEPALLIB for application devel-
+opment simplifies the management of sensors and ve-
+                                                                  3.3       Case 3: Live Soccer Simulation Platform
+hicles. In real-world operating environments, an appli-
+cation’s perception and understanding of the environ-
+                                                                      In the live soccer simulation platform (Fig.9), de-
+ment may be inaccurate due to factors such as sensor
+                                                                  veloped on Unity and utilizing SEPAL to achieve the
+noise, network latency, data loss, and other distur-
+                                                                  positions of the players and the ball, intelligent algo-
+bances. With the support of SEPALPF ’s services,                  rithms are employed to simulate real-world soccer
+                                                                  matches. By using a simulator for execution, limita-
+                                                                  tions associated with hardware devices, such as limit-
+                                                                  ed endurance, fixed experimental venue sizes, and
+                                                                  other constraints, can be avoided. To mimic real-
+                                                                  world sensor data noise, random sensing errors were
+                                                                  introduced. In the scenario of a 3v3 soccer match,
+                                                                  with no errors introduced, both teams achieved simi-
+                                                                  lar win rates. However, when sensing errors were in-
+          Fig.7. Smart city simulation facility testbed.          troduced (as in Fig.9, blue indicating the actual ball
+
+      ④https://www.dji.com/cn/support/product/robomaster-ep, Jul. 2025.
+Shu-Hui Zhang et al.: Programming Framework and Runtime Support for Human-Cyber-Physical Systems                     965
+
+
+                                                           these techniques. 3) INFuse is the most efficient
+                                                           among the four techniques, as it combines the advan-
+                                                           tages of GEAS, PCC, and Con-C, as mentioned earlier.
+
+                                                           3.4.2   A-Service Performance
+            Fig.9. Live soccer simulation platform.
+
+position and direction, while red indicating the erro-         We use adaptation-consistency service to super-
+neous position and direction), the red team, equipped      vise the execution of a RoboMaster vehicle (as de-
+with SEPAL’s two core services, demonstrated a sig-        scribed in case 2). We evaluate the effectiveness of A-
+nificant advantage over the blue team, which did not       Service by measuring the success rate of the Robo-
+activate the services. At an error probability of 0.02,    Master application (i.e., whether the vehicle can ex-
+the red team’s win rate reached 76 % .                     plore the entire maze without crashing into obstacles).
+                                                           We run the application 30 times with A-Service en-
+3.4     Performance Metrics                                abled, resulting in the 30 collected traces in this
+                                                           dataset. For comparison, we also run the application
+    We evaluate the efficiency of SEPAL’s core ser-        30 times with A-Service disabled.
+vices and their accuracy in detecting anomalous sens-          When A-Service is enabled, the success rate of the
+ing and adaptation behaviors.                              application is 76.7%, which means that in 23 out of
+                                                           30 executions, A-Service can detect the vehicle’s ab-
+3.4.1    S-Service Performance                             normal behavior and avoid running into obstacles.
+                                                           When it is disabled, the success rate is 23.3%, mean-
+    We use a benchmark widely adopted in existing          ing that only 7 out of 30 executions end with the ve-
+work to evaluate the efficiency of the sensing-consis-     hicle reaching the endpoint without crashing. There-
+tency service. This benchmark originates from a taxi       fore, our evaluation shows that A-Service can im-
+management system, leveraging extensive taxi-driv-         prove the success rate of this system by 52.4%.
+ing data to provide smart route guidance. It includes
+one hour of monitoring data from 2 153 vehicles,           3.4.3   Other Performance
+which corresponds to 327 432 context changes, as well
+as 48 diverse constraints that cover all formula types          SEPALPF is observed to maintain low latency
+in the constraint language.                                (1.3 ms–1.7 ms) and marginal sensing frequency inter-
+    We compare the checking time of SEPAL’s three          ference (less than 1 Hz impact on a 40 Hz original
+configurable sensing-consistency techniques (i.e., PCC,    sensing frequency) when supporting multiple HCPSs,
+GEAS, and INFuse ) with that of the baseline (i.e., ECC)   meeting the requirements for low-latency and low-in-
+in Table 1.                                                terference.
+                                                                SEPALLIB also supports automated detection of
+ Table 1.    Checking Time Comparison of Four Techniques
+                                                           improper use of a programming framework during
+         Technique                  Checking Time (s)
+                                                           application development. This feature provides real-
+         ECC                              6 982.6
+                                                           time alerts and guides developers in correcting mis-
+         GEAS                             1 023.4
+         PCC                                135.7
+                                                           use of the framework. Fig.10 illustrates an example
+         INFuse                              41.7          where an application developed based on SEPALLIB
+                                                           fails to pair API calls ( connectPlatform and
+    We obtain the following observations. 1) The           disconnectPlatform ). This self-validation tool can
+checking time for ECC is 6 982.6 s (almost two             highlight the issue and provide prompts within mil-
+hours), which does not meet practical usage require-       liseconds, effectively aiding developers in adhering to
+ments, as data collected over one hour should be pro-      framework usage requirements.
+cessed within that same hour. 2) The checking times
+of SEPAL’s three efficient techniques are 1 023.4 s,
+135.7 s, and 41.7 s, respectively, all of which satisfy
+the requirement of being under one hour. Their effi-
+ciency improvements over ECC are 5.82x, 50.46x, and
+166.45x, respectively, confirming the effectiveness of      Fig.10. SEPAL’s self-validation alerts for framework usage.
+966                                                                   J. Comput. Sci. & Technol., July 2025, Vol.40, No.4
+
+
+3.5    Discussion                                                  Also, SEPAL emphasizes internal adaption behav-
+                                                               ior, tracking stable behaviors and deriving invariants
+    While the evaluation of SEPAL demonstrates its             of critical variables. Dynamic derivation of invariants
+effectiveness in supporting reliable sensing and adap-         is pioneered by the Daikon[19] approach, which uses
+tation for various HCPS applications, certain limita-          predefined property templates to generate candidate
+tions should be acknowledged. The current case stud-           properties and employs test runs to discard those that
+ies, though diverse in application scenarios, are con-         are violated; DySy[21] combines test runs with symbol-
+ducted at a limited scale and duration. However,               ic execution; PreInfer[22] conducts pruning and tem-
+these limitations do not undermine the validity of the         plate-based abstraction for loops to infer concise
+study’s conclusions.                                           quantified invariants; Zhang et al.[23] utilized symbol-
+    The HCPS cases used in the evaluation are repre-           ic execution as a feedback mechanism to refine the set
+sentative of some broader HCPS applications. These             of candidate invariants generated by Daikon; the Co-
+cases (the smart city simulation facility testbed, the         MID[18] approach further considers the impact of con-
+autonomous exploration vehicle, and the live soccer            texts on invariant generation, restricting effective
+simulation platform) represent diverse features in hu-         scopes of invariants, and accounts for uncertainty in
+man-cyber-physical systems, including the integra-             invariant checking to suppress false alarms, particu-
+tion of heterogeneous devices, dynamic environmen-             larly suited to the characteristics of HCPSs. There-
+tal changes, and real-time decision-making. They also          fore, SEPAL integrates CoMID, which distinguishes
+involve nine different types of devices, such as in-           different contexts for invariants and makes them con-
+frared sensors, LiDAR, cameras, inertial measure-              text-aware. Therefore, invariants can be effective for
+ment units (IMUs), and robotic actuators. Similar              varying situations and, simultaneously, robust to un-
+features and devices exist across various HCPS sce-            controllable uncertainty faced by HCPSs. This en-
+narios, thus highlighting SEPAL’s versatility. The             ables real-time monitoring of adaption behavior and
+demonstrated capabilities of SEPAL in these cases              adequate alert of potential anomalies, contributing to
+suggest that similar benefits can be achieved in other         the overall reliability of HCPSs.
+HCPS implementations.
+    Moreover, SEPAL’s core mechanisms— the sens-               5      Conclusions
+ing-consistency and adaptation-consistency services—
+are built on generalizable principles that are scalable            In this paper, we designed and implemented
+to a wide range of HCPSs. The effectiveness and effi-          SEPAL, a consistency-driven programming framework
+ciency of these services have been rigorously tested           and runtime support for reliable environmental sens-
+not only in their original literatures[14, 15, 18], but also   ing and dynamic adaptation in human-cyber-physical
+in our evaluation (Subsection 3.4), showing signifi-           systems (HCPSs). By providing a unified program-
+cant improvements in anomaly detection and con-                ming framework with built-in self-validation capabili-
+straint-checking performance. Therefore, we believe            ties, SEPAL can streamline the development process
+that SEPAL can still maintain its effectiveness even           of HCPSs. Additionally, by incorporating sensing and
+as system complexity increases.                                adaptation consistency services, SEPAL significantly
+                                                               reduces sensing errors and adaptation biases during
+4     Related Work                                             runtime, thereby ensuring reliable sensing and robust
+                                                               dynamic adaptation of HCPSs. The key technologies
+    Our work relates to context inconsistency detec-           for sensing and adaptation assurance[13, 15, 18, 24] under-
+tion for dynamic application contexts. For instance,           lying SEPAL have been published in leading software
+xlinkit[20] performs full checks as a baseline for cor-        engineering journals and conferences.
+rectness; PCC[13] checks incrementally by reusing pre-            Conflict of Interest The authors declare that
+vious results; Con-C[17] checks concurrently on units          they have no conflict of interest.
+with similar workloads; GEAS[14] optimizes the
+scheduling of context change checks to accelerate a
+                                                               References
+spectrum of existing techniques; INFuse [15] builds on
+dynamic validity criteria derived from incremental                 [1] Zhou J, Zhou Y, Wang B, Zang J. Human–cyber–physi-
+and concurrent checking. SEPAL integrates INFuse ,                    cal systems (HCPSs) in the context of new-generation in-
+focusing on mitigating external sensing errors effi-                  telligent manufacturing. Engineering, 2019, 5(4): 624–636.
+ciently to enhance application reliability.                           DOI: 10.1016/j.eng.2019.07.015.
+Shu-Hui Zhang et al.: Programming Framework and Runtime Support for Human-Cyber-Physical Systems                                  967
+
+ [2] Wang B, Zheng P, Yin Y, Shih A, Wang L. Toward hu-                    cient context consistency by incremental-concurrent check
+     man-centric smart manufacturing: A human-cyber-physi-                 fusion. In Proc. the 2022 IEEE International Conference
+       cal systems (HCPS) perspective. Journal of Manufactur-              on Software Maintenance and Evolution, Oct. 2022,
+       ing Systems, 2022, 63: 471–490. DOI: 10.1016/j.jmsy.2022.           pp.187–198. DOI: 10.1109/ICSME55016.2022.00025.
+       05.005.                                                      [16]   Li Z H, Feng X Y. Verifying contextual refinement with
+ [3]   Qureshi K N, Abdullah A H. A survey on intelligent                  ownership transfer. Journal of Computer Science and
+       transportation systems. Middle-East Journal of Scientific           Technology, 2021, 36(6): 1342–1366. DOI: 10.1007/
+       Research, 2013, 15(5): 629–642. DOI: 10.5829/idosi.mejsr.           s11390-021-1671-7.
+       2013.15.5.11215.                                             [17]   Xu C, Liu Y, Cheung S C, Cao C, Lv J. Towards con-
+ [4]   Wang R, Mou X, Wo T, Zhang M, Liu Y, Wang T, Liu                    text consistency by concurrent checking for internetware
+       P, Yan J, Liu X. ACbot: An IIoT platform for industrial             applications. Science China Information Sciences, 2013,
+       robots. Frontiers of Computer Science, 2025, 19(4):                 56(8): 1–20. DOI: 10.1007/s11432-013-4907-5.
+       194203. DOI: 10.1007/s11704-024-3449-x.                      [18]   Qin Y, Xie T, Xu C, Astorga A, Lu J. CoMID: Context-
+ [5]   Gunes V, Peter S, Givargis T, Vahid F. A survey on con-             Based multiinvariant detection for monitoring cyber-phys-
+       cepts, applications, and challenges in cyber-physical sys-          ical software. IEEE Trans. Reliability, 2020, 69(1):
+       tems. KSII Trans. Internet and Information Systems,                 106–123. DOI: 10.1109/TR.2019.2933324.
+       2014, 8(12): 4242–4268. DOI: 10.3837/tiis.2014.12.001.       [19]   Ernst M D, Perkins J H, Guo P J, McCamant S, Pacheco
+ [6]   Ashibani Y, Mahmoud Q H. Cyber physical systems secu-               C, Tschantz M S, Xiao C. The daikon system for dynam-
+       rity: Analysis, challenges and solutions. Computers & Se-           ic detection of likely invariants. Science of Computer Pro-
+       curity, 2017, 68: 81–97. DOI: 10.1016/j.cose.2017.04.005.
+                                                                           gramming, 2007, 69(1/2/3): 35–45. DOI: 10.1016/j.scico.
+ [7]   Yang W H, Pan M X, Zhou Y, Huang Z Q. Meaningful
+                                                                           2007.01.015.
+       update and repair of Markov decision processes for self-
+                                                                    [20]   Nentwich C, Capra L, Emmerich W, Finkelsteiin A.
+       adaptive systems. Journal of Computer Science and Tech-
+                                                                           xlinkit: A consistency checking and smart link generation
+       nology, 2022, 37(1): 106–127. DOI: 10.1007/s11390-021-
+                                                                           service. ACM Trans. Internet Technology, 2002, 2(2):
+       1484-8.
+                                                                           151–185. DOI: 10.1145/514183.514186.
+ [8]   Yang W, Xu C, Pan M, Ma X, Lu J. Improving verifica-
+                                                                    [21]   Csallner C, Tillmann N, Smaragdakis Y. DySy: Dynamic
+       tion accuracy of cps by modeling and calibrating interac-
+                                                                           symbolic execution for invariant inference. In Proc. the
+       tion uncertainty. ACM Trans. Internet Technology, 2018,
+                                                                           30th International Conference on Software Engineering,
+       18(2): Article No. 20. DOI: 10.1145/3093894.
+                                                                           May 2008, pp.281–290. DOI: 10.1145/1368088.1368127.
+ [9]   Ramirez A J, Jensen A C, Cheng B H C. A taxonomy of
+                                                                    [22]   Astorga A, Srisakaokul S, Xiao X, Xie T. Preinfer: Auto-
+       uncertainty for dynamically adaptive systems. In Proc.
+                                                                           matic inference of preconditions via symbolic analysis. In
+       the 7th International Symposium on Software Engineer-
+                                                                           Proc. the 48th Annual IEEE/IFIP International Confer-
+       ing for Adaptive and Self-Managing Systems, Jun. 2012,
+                                                                           ence on Dependable Systems and Networks, Jun. 2018,
+       pp.99–108. DOI: 10.1109/SEAMS.2012.6224396.
+                                                                           pp.678–689. DOI: 10.1109/DSN.2018.00074.
+[10]   Duo W, Zhou M, Abusorrah A. A survey of cyber at-
+                                                                    [23]   Zhang L, Yang G, Rungta N, Person S, Khurshid S.
+       tacks on cyber physical systems: Recent advances and
+                                                                           Feedback-driven dynamic invariant discovery. In Proc.
+       challenges. IEEE/CAA Journal of Automatica Sinica,
+                                                                           the 2014 International Symposium on Software Testing
+       2022, 9(5): 784–800. DOI: 10.1109/JAS.2022.105548.
+[11]   Wang R, Tian X, Ying S. Performance issue monitoring,               and Analysis, Jul. 2014, pp.362–372. DOI: 10.1145/
+       identification and diagnosis of SaaS software: A survey.            2610384.2610389.
+       Frontiers of Computer Science, 2025, 19(1): 191201. DOI:     [24]   Xu C, Cheung S C, Chan W K. Incremental consistency
+       10.1007/s11704-023-2701-0.                                          checking for pervasive context. In Proc. the 28th Interna-
+[12]   Eugster P T, Felber P A, Guerraoui R, Kermarrec A M.                tional Conference on Software Engineering, May 2006,
+       The many faces of publish/subscribe. ACM Computing                  pp.292–301. DOI: 10.1145/1134285.1134327.
+       Surveys, 2003, 35(2): 114–131. DOI: 10.1145/857076.
+       857078.
+[13]   Xu C, Cheung S C, Chan W K, Ye C. Partial constraint                                  Shu-Hui Zhang received her B.S.
+       checking for context consistency in pervasive computing.                          degree in computer science and tech-
+       ACM Trans. Software Engineering and Methodology,                                  nology     from     Wuhan       University,
+       2010, 19(3): Article No. 9. DOI: 10.1145/1656250.1656253.                         Wuhan, in 2022. She is now a master
+[14]   Wang H, Xu C, Guo B, Ma X, Lu J. Generic adaptive
+                                                                                         student with the School of Computer
+       scheduling for efficient context inconsistency detection.
+                                                                                         Science at Nanjing University, Nan-
+       IEEE Trans. Software Engineering, 2021, 47(3): 464–497.
+       DOI: 10.1109/TSE.2019.2898976.                                                    jing. Her research interests include
+[15]   Zhang L, Wang H, Xu C, Yu P. INFuse: Towards effi-           adaptive and autonomous software systems.
+968                                                             J. Comput. Sci. & Technol., July 2025, Vol.40, No.4
+
+                    Rong Yang received his M.S. de-                              Hao-Ming Hu is a B.S. student
+                 gree in computer science and technolo-                       with the School of Computer Science
+                 gy from Nanjing University, Nanjing,                         at Nanjing University, Nanjing. His re-
+                 in 2024. He is now a member of Aliba-                        search focuses on software testing.
+                 ba Cloud, Hangzhou. His research in-
+                 terests   include   adaptive   and   au-
+                 tonomous software systems.
+
+
+
+                    Ling-Yu Zhang is a Ph.D. student                             Hui-Yan Wang received her Ph.D.
+                 with the School of Computer Science                          degree in computer science and engi-
+                 at Nanjing University, Nanjing. He re-                       neering from Nanjing University, Nan-
+                 ceived his B.S. degree in computer sci-                      jing, in 2021. She is now an assistant
+                 ence and technology from Nanjing                             professor with the Software Institute
+                 University, Nanjing, in 2021. His re-                        at Nanjing University, Nanjing. Her
+                 search interests include software con-                       research interests include intelligent
+sistency management, software testing and analysis, and     software quality assurance, context management, and
+software methodologies.                                     software analyses and testing.
+
+
+
+                    Han Li received his B.S. degree in                           Yi Qin received his Ph.D. degree in
+                 computer science and technology from                         computer science and engineering from
+                 Nanjing University, Nanjing, in 2023.                        Nanjing University, Nanjing. He is
+                 He is now a master student with the                          currently an assistant researcher at
+                 School of Computer Science at Nan-                           the School of Computer Science, Nan-
+                 jing University, Nanjing.                                    jing University, Nanjing. His research
+                                                                              interests include software engineering
+                                                            techniques for self-adaptive systems, cyber-physical sys-
+                                                            tems, robotic systems, and combining control theory
+                    Ming-Xiao Wang is a master stu-         techniques with software engineering.
+                 dent with the School of Computer Sci-
+                 ence at Nanjing University, Nanjing.
+                 He received his B.S. degree in comput-                          Chang Xu received his Ph.D. de-
+                 er science and technology from Nan-                          gree in computer science and engineer-
+                 jing University, Nanjing, in 2022. His                       ing from the Hong Kong University of
+                 research focuses on self-adaptive sys-                       Science Technology, Hong Kong, in
+                                                                              2008. He is now a full professor with
+tems.
+                                                                              the State Key Laboratory for Novel
+                                                                              Software Technology and the School
+                    Ming-Chen Gao is a master stu-          of Computer Science at Nanjing University, Nanjing. His
+                 dent with the School of Computer Sci-      research interests include big data software engineering,
+                 ence at Nanjing University, Nanjing.       intelligent software testing and analysis, and adaptive
+                 He received his B.S. degree in comput-     and autonomous software systems.
+                 er science and technology from Nan-
+                 jing University, Nanjing, in 2022. His
+                 research focuses on software testing.
+
